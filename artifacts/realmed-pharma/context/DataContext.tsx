@@ -36,9 +36,10 @@ interface DataContextType {
   addOrder: (data: { doctorId: string; doctorName: string; items: OrderItem[] }) => Promise<Order>;
   deleteOrder: (id: string) => Promise<void>;
   // Visits
-  addVisit: (data: { doctorId: string; doctorName: string; doctorClinic: string; date: string }) => Promise<Visit>;
+  addVisit: (data: { doctorId: string; doctorName: string; doctorClinic: string; date: string; showProducts: string[] }) => Promise<Visit>;
   toggleVisit: (id: string) => Promise<void>;
   deleteVisit: (id: string) => Promise<void>;
+  toggleAcceptedProduct: (visitId: string, productId: string) => Promise<void>;
   // Reminders
   addReminder: (data: { doctorId: string; doctorName: string; text: string; date: string }) => Promise<Reminder>;
   toggleReminder: (id: string) => Promise<void>;
@@ -67,7 +68,15 @@ export function DataProvider({ userId, children }: { userId: string; children: R
       ]);
       setDoctors(docRaw ? JSON.parse(docRaw) : []);
       setOrders(ordRaw ? JSON.parse(ordRaw) : []);
-      setVisits(visRaw ? JSON.parse(visRaw) : []);
+
+      // Migrate old visits without showProducts/acceptedProducts
+      const rawVisits: Visit[] = visRaw ? JSON.parse(visRaw) : [];
+      setVisits(rawVisits.map(v => ({
+        showProducts: [],
+        acceptedProducts: [],
+        ...v,
+      })));
+
       setReminders(remRaw ? JSON.parse(remRaw) : []);
 
       if (!seeded) {
@@ -150,8 +159,13 @@ export function DataProvider({ userId, children }: { userId: string; children: R
   }, [orders, keys.orders, saveAndSet]);
 
   // Visits
-  const addVisit = useCallback(async (data: { doctorId: string; doctorName: string; doctorClinic: string; date: string }) => {
-    const visit: Visit = { id: genId(), userId, ...data, completed: false, createdAt: new Date().toISOString() };
+  const addVisit = useCallback(async (data: { doctorId: string; doctorName: string; doctorClinic: string; date: string; showProducts: string[] }) => {
+    const visit: Visit = {
+      id: genId(), userId, ...data,
+      completed: false,
+      acceptedProducts: [],
+      createdAt: new Date().toISOString(),
+    };
     const next = [visit, ...visits];
     await saveAndSet(keys.visits, next, setVisits);
     return visit;
@@ -166,6 +180,34 @@ export function DataProvider({ userId, children }: { userId: string; children: R
     const next = visits.filter(v => v.id !== id);
     await saveAndSet(keys.visits, next, setVisits);
   }, [visits, keys.visits, saveAndSet]);
+
+  // Toggle a product as accepted/rejected during a visit.
+  // Also syncs the doctor's prescribedProducts accordingly.
+  const toggleAcceptedProduct = useCallback(async (visitId: string, productId: string) => {
+    const visit = visits.find(v => v.id === visitId);
+    if (!visit) return;
+
+    const alreadyAccepted = (visit.acceptedProducts ?? []).includes(productId);
+    const newAccepted = alreadyAccepted
+      ? (visit.acceptedProducts ?? []).filter(id => id !== productId)
+      : [...(visit.acceptedProducts ?? []), productId];
+
+    const newVisits = visits.map(v => v.id === visitId ? { ...v, acceptedProducts: newAccepted } : v);
+    await saveAndSet(keys.visits, newVisits, setVisits);
+
+    // Sync doctor's prescribedProducts
+    const doctor = doctors.find(d => d.id === visit.doctorId);
+    if (doctor) {
+      let prescribed = [...(doctor.prescribedProducts ?? [])];
+      if (alreadyAccepted) {
+        prescribed = prescribed.filter(id => id !== productId);
+      } else {
+        if (!prescribed.includes(productId)) prescribed.push(productId);
+      }
+      const newDoctors = doctors.map(d => d.id === doctor.id ? { ...d, prescribedProducts: prescribed } : d);
+      await saveAndSet(keys.doctors, newDoctors, setDoctors);
+    }
+  }, [visits, doctors, keys.visits, keys.doctors, saveAndSet]);
 
   // Reminders
   const addReminder = useCallback(async (data: { doctorId: string; doctorName: string; text: string; date: string }) => {
@@ -191,7 +233,7 @@ export function DataProvider({ userId, children }: { userId: string; children: R
       addDoctor, updateDoctor, deleteDoctor,
       addProduct, updateProduct, deleteProduct,
       addOrder, deleteOrder,
-      addVisit, toggleVisit, deleteVisit,
+      addVisit, toggleVisit, deleteVisit, toggleAcceptedProduct,
       addReminder, toggleReminder, deleteReminder,
     }}>
       {children}

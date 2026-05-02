@@ -20,12 +20,17 @@ import { useColors } from '@/hooks/useColors';
 export default function VisitsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { visits, doctors, addVisit, toggleVisit, deleteVisit } = useData();
+  const { visits, doctors, products, addVisit, toggleVisit, deleteVisit, toggleAcceptedProduct } = useData();
+
   const [tab, setTab] = useState<'today' | 'all'>('today');
   const [modalVisible, setModalVisible] = useState(false);
+
+  // Form state
   const [selectedDoctor, setSelectedDoctor] = useState('');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [doctorSearch, setDoctorSearch] = useState('');
+  const [productSearch, setProductSearch] = useState('');
+  const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
 
   const today = new Date().toDateString();
 
@@ -39,13 +44,36 @@ export default function VisitsScreen() {
     [doctors, doctorSearch]
   );
 
-  async function handleAdd() {
-    const doctor = doctors.find(d => d.id === selectedDoctor);
-    if (!doctor) { Alert.alert('Required', 'Select a doctor'); return; }
-    await addVisit({ doctorId: doctor.id, doctorName: doctor.name, doctorClinic: doctor.clinic, date });
+  const filteredProducts = useMemo(() =>
+    productSearch.trim()
+      ? products.filter(p => p.name.toLowerCase().includes(productSearch.toLowerCase())).slice(0, 8)
+      : [],
+    [products, productSearch]
+  );
+
+  function toggleProduct(id: string) {
+    setSelectedProducts(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+  }
+
+  function resetModal() {
     setModalVisible(false);
     setSelectedDoctor('');
     setDoctorSearch('');
+    setProductSearch('');
+    setSelectedProducts([]);
+  }
+
+  async function handleAdd() {
+    const doctor = doctors.find(d => d.id === selectedDoctor);
+    if (!doctor) { Alert.alert('Required', 'Select a doctor'); return; }
+    await addVisit({
+      doctorId: doctor.id,
+      doctorName: doctor.name,
+      doctorClinic: doctor.clinic,
+      date,
+      showProducts: selectedProducts,
+    });
+    resetModal();
   }
 
   const webTop = Platform.OS === 'web' ? 67 : 0;
@@ -58,11 +86,13 @@ export default function VisitsScreen() {
         renderItem={({ item }) => (
           <VisitCard
             visit={item}
+            products={products}
             onToggle={() => toggleVisit(item.id)}
             onDelete={() => Alert.alert('Delete Visit', 'Remove this visit?', [
               { text: 'Cancel' },
               { text: 'Delete', style: 'destructive', onPress: () => deleteVisit(item.id) },
             ])}
+            onAcceptProduct={(productId) => toggleAcceptedProduct(item.id, productId)}
           />
         )}
         ListHeaderComponent={
@@ -97,52 +127,120 @@ export default function VisitsScreen() {
         <Text style={styles.fabText}>＋</Text>
       </TouchableOpacity>
 
-      <Modal visible={modalVisible} animationType="slide" transparent onRequestClose={() => setModalVisible(false)}>
+      <Modal visible={modalVisible} animationType="slide" transparent onRequestClose={resetModal}>
         <View style={styles.overlay}>
           <View style={[styles.sheet, { backgroundColor: colors.card, paddingBottom: insets.bottom + 16 }]}>
             <View style={styles.sheetHeader}>
               <Text style={[styles.sheetTitle, { color: colors.foreground, fontFamily: 'Inter_700Bold' }]}>Schedule Visit</Text>
-              <TouchableOpacity onPress={() => setModalVisible(false)}>
+              <TouchableOpacity onPress={resetModal}>
                 <Text style={[styles.closeBtn, { color: colors.mutedForeground }]}>✕</Text>
               </TouchableOpacity>
             </View>
 
-            <Text style={[styles.fieldLabel, { color: colors.mutedForeground, fontFamily: 'Inter_500Medium' }]}>Date</Text>
-            <TextInput
-              style={[styles.input, { backgroundColor: colors.background, borderColor: colors.border, color: colors.foreground, fontFamily: 'Inter_400Regular' }]}
-              value={date}
-              onChangeText={setDate}
-              placeholder="YYYY-MM-DD"
-              placeholderTextColor={colors.mutedForeground}
-            />
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ maxHeight: '90%' }}>
 
-            <Text style={[styles.fieldLabel, { color: colors.mutedForeground, fontFamily: 'Inter_500Medium' }]}>Search Doctor</Text>
-            <TextInput
-              style={[styles.input, { backgroundColor: colors.background, borderColor: colors.border, color: colors.foreground, fontFamily: 'Inter_400Regular' }]}
-              value={doctorSearch}
-              onChangeText={setDoctorSearch}
-              placeholder="Type doctor name..."
-              placeholderTextColor={colors.mutedForeground}
-            />
+              {/* Date */}
+              <Text style={[styles.fieldLabel, { color: colors.mutedForeground, fontFamily: 'Inter_500Medium' }]}>Date</Text>
+              <TextInput
+                style={[styles.input, { backgroundColor: colors.background, borderColor: colors.border, color: colors.foreground, fontFamily: 'Inter_400Regular' }]}
+                value={date}
+                onChangeText={setDate}
+                placeholder="YYYY-MM-DD"
+                placeholderTextColor={colors.mutedForeground}
+              />
 
-            <ScrollView style={styles.doctorList} keyboardShouldPersistTaps="handled">
-              {filteredDoctors.slice(0, 8).map(d => (
-                <TouchableOpacity
-                  key={d.id}
-                  style={[styles.doctorOption, { backgroundColor: selectedDoctor === d.id ? colors.primary + '18' : colors.background, borderColor: selectedDoctor === d.id ? colors.primary : colors.border }]}
-                  onPress={() => { setSelectedDoctor(d.id); setDoctorSearch(d.name); }}
-                >
-                  <Text style={[styles.doctorOptionText, { color: colors.foreground, fontFamily: selectedDoctor === d.id ? 'Inter_600SemiBold' : 'Inter_400Regular' }]}>
-                    Dr. {d.name}
+              {/* Doctor picker */}
+              <Text style={[styles.fieldLabel, { color: colors.mutedForeground, fontFamily: 'Inter_500Medium', marginTop: 10 }]}>Doctor</Text>
+              {selectedDoctor ? (
+                <View style={[styles.selectedRow, { backgroundColor: colors.primary + '12', borderColor: colors.primary }]}>
+                  <Text style={[styles.selectedText, { color: colors.primary, fontFamily: 'Inter_600SemiBold' }]}>
+                    👤 Dr. {doctors.find(d => d.id === selectedDoctor)?.name}
                   </Text>
-                  {d.clinic ? <Text style={[styles.doctorOptionSub, { color: colors.mutedForeground, fontFamily: 'Inter_400Regular' }]}>{d.clinic}</Text> : null}
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
+                  <TouchableOpacity onPress={() => { setSelectedDoctor(''); setDoctorSearch(''); }}>
+                    <Text style={{ color: colors.primary, fontSize: 18 }}>✕</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                <>
+                  <TextInput
+                    style={[styles.input, { backgroundColor: colors.background, borderColor: colors.border, color: colors.foreground, fontFamily: 'Inter_400Regular' }]}
+                    value={doctorSearch}
+                    onChangeText={setDoctorSearch}
+                    placeholder="Search doctor..."
+                    placeholderTextColor={colors.mutedForeground}
+                  />
+                  {filteredDoctors.slice(0, 5).map(d => (
+                    <TouchableOpacity
+                      key={d.id}
+                      style={[styles.option, { backgroundColor: colors.background, borderColor: colors.border }]}
+                      onPress={() => { setSelectedDoctor(d.id); setDoctorSearch(d.name); }}
+                    >
+                      <Text style={[styles.optionText, { color: colors.foreground, fontFamily: 'Inter_500Medium' }]}>Dr. {d.name}</Text>
+                      {d.clinic ? <Text style={[styles.optionSub, { color: colors.mutedForeground, fontFamily: 'Inter_400Regular' }]}>{d.clinic}</Text> : null}
+                    </TouchableOpacity>
+                  ))}
+                </>
+              )}
 
-            <TouchableOpacity style={[styles.addBtn, { backgroundColor: colors.primary }]} onPress={handleAdd}>
-              <Text style={[styles.addBtnText, { fontFamily: 'Inter_600SemiBold' }]}>Schedule Visit</Text>
-            </TouchableOpacity>
+              {/* Products to show */}
+              <Text style={[styles.fieldLabel, { color: colors.mutedForeground, fontFamily: 'Inter_500Medium', marginTop: 14 }]}>
+                💊 Products to show this doctor
+              </Text>
+              <Text style={[styles.fieldSub, { color: colors.mutedForeground, fontFamily: 'Inter_400Regular' }]}>
+                Search and add the products you'll demo during this visit
+              </Text>
+              <TextInput
+                style={[styles.input, { backgroundColor: colors.background, borderColor: colors.border, color: colors.foreground, fontFamily: 'Inter_400Regular', marginTop: 6 }]}
+                value={productSearch}
+                onChangeText={setProductSearch}
+                placeholder="🔍  Search products..."
+                placeholderTextColor={colors.mutedForeground}
+              />
+
+              {filteredProducts.map(p => {
+                const sel = selectedProducts.includes(p.id);
+                return (
+                  <TouchableOpacity
+                    key={p.id}
+                    style={[styles.productOption, { backgroundColor: sel ? colors.primary + '12' : colors.background, borderColor: sel ? colors.primary : colors.border }]}
+                    onPress={() => toggleProduct(p.id)}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.optionText, { color: colors.foreground, fontFamily: 'Inter_500Medium' }]}>{p.name}</Text>
+                      <Text style={[styles.optionSub, { color: colors.mutedForeground, fontFamily: 'Inter_400Regular' }]}>{p.category}</Text>
+                    </View>
+                    <Text style={{ fontSize: 20 }}>{sel ? '✅' : '⬜'}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+
+              {selectedProducts.length > 0 && (
+                <View style={[styles.selectedBox, { backgroundColor: colors.primary + '08', borderColor: colors.primary + '30' }]}>
+                  <Text style={[styles.selectedBoxTitle, { color: colors.primary, fontFamily: 'Inter_600SemiBold' }]}>
+                    📦 {selectedProducts.length} product{selectedProducts.length !== 1 ? 's' : ''} selected
+                  </Text>
+                  <View style={styles.chipRow}>
+                    {selectedProducts.map(id => {
+                      const p = products.find(x => x.id === id);
+                      if (!p) return null;
+                      return (
+                        <TouchableOpacity
+                          key={id}
+                          style={[styles.chip, { backgroundColor: colors.primary }]}
+                          onPress={() => toggleProduct(id)}
+                        >
+                          <Text style={[styles.chipText, { fontFamily: 'Inter_500Medium' }]}>{p.name}  ✕</Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </View>
+              )}
+
+              <TouchableOpacity style={[styles.addBtn, { backgroundColor: colors.primary, marginTop: 16 }]} onPress={handleAdd}>
+                <Text style={[styles.addBtnText, { fontFamily: 'Inter_600SemiBold' }]}>Schedule Visit</Text>
+              </TouchableOpacity>
+            </ScrollView>
           </View>
         </View>
       </Modal>
@@ -160,16 +258,24 @@ const styles = StyleSheet.create({
   fab: { position: 'absolute', right: 20, width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', shadowColor: '#0ea5e9', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 8, elevation: 6 },
   fabText: { fontSize: 28, color: '#fff', lineHeight: 34 },
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
-  sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, gap: 12, maxHeight: '85%' },
+  sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, gap: 8, maxHeight: '92%' },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
   sheetTitle: { fontSize: 20 },
   closeBtn: { fontSize: 20, padding: 4 },
-  fieldLabel: { fontSize: 13 },
-  input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: Platform.OS === 'ios' ? 12 : 8, fontSize: 15 },
-  doctorList: { maxHeight: 180 },
-  doctorOption: { padding: 12, borderRadius: 10, borderWidth: 1, marginBottom: 6 },
-  doctorOptionText: { fontSize: 14 },
-  doctorOptionSub: { fontSize: 12 },
-  addBtn: { borderRadius: 14, paddingVertical: 14, alignItems: 'center' },
+  fieldLabel: { fontSize: 13, marginBottom: 4 },
+  fieldSub: { fontSize: 12, marginBottom: 2 },
+  input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: Platform.OS === 'ios' ? 12 : 8, fontSize: 15, marginBottom: 6 },
+  option: { padding: 12, borderRadius: 10, borderWidth: 1, marginBottom: 6 },
+  productOption: { flexDirection: 'row', alignItems: 'center', padding: 10, borderRadius: 10, borderWidth: 1, marginBottom: 6 },
+  optionText: { fontSize: 14 },
+  optionSub: { fontSize: 12 },
+  selectedRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12, borderRadius: 12, borderWidth: 1, marginBottom: 6 },
+  selectedText: { fontSize: 14 },
+  selectedBox: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 8, marginBottom: 6 },
+  selectedBoxTitle: { fontSize: 13 },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16 },
+  chipText: { fontSize: 12, color: '#fff' },
+  addBtn: { borderRadius: 14, paddingVertical: 14, alignItems: 'center', marginBottom: 8 },
   addBtnText: { fontSize: 16, color: '#fff' },
 });

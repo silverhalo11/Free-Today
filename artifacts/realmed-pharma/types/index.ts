@@ -58,6 +58,8 @@ export interface Visit {
   doctorClinic: string;
   date: string;
   completed: boolean;
+  showProducts: string[];      // product IDs to demo during this visit
+  acceptedProducts: string[];  // product IDs doctor approved/liked
   createdAt: string;
 }
 

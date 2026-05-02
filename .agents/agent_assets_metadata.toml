@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "i7ugDFhY2SHIsv5PA9ae5"
+uri = "file://artifacts/realmed-pharma/assets/images/icon.png"
+type = "image"
+title = "generated_image"

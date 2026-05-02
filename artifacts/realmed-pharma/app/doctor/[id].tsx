@@ -1,7 +1,6 @@
-import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View, Platform } from 'react-native';
+import { Alert, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useData } from '@/context/DataContext';
 import { useColors } from '@/hooks/useColors';
@@ -43,14 +42,14 @@ export default function DoctorDetailScreen() {
   }
 
   const infoRows = [
-    { icon: 'award' as const, label: 'Degree', value: doctor.degree },
-    { icon: 'map-pin' as const, label: 'Clinic', value: doctor.clinic },
-    { icon: 'phone' as const, label: 'Phone', value: doctor.phone },
-    { icon: 'map' as const, label: 'Address', value: doctor.address },
-    { icon: 'activity' as const, label: 'Specialty', value: doctor.specialty },
-    { icon: 'shopping-bag' as const, label: 'Medical Store', value: doctor.medicalStore },
-    { icon: 'calendar' as const, label: 'Date of Birth', value: doctor.dob },
-    { icon: 'file-text' as const, label: 'Notes', value: doctor.notes },
+    { emoji: '🎓', label: 'Degree', value: doctor.degree },
+    { emoji: '🏥', label: 'Clinic', value: doctor.clinic },
+    { emoji: '📞', label: 'Phone', value: doctor.phone },
+    { emoji: '🗺️', label: 'Address', value: doctor.address },
+    { emoji: '💊', label: 'Specialty', value: doctor.specialty },
+    { emoji: '🏪', label: 'Medical Store', value: doctor.medicalStore },
+    { emoji: '📅', label: 'Date of Birth', value: doctor.dob },
+    { emoji: '📝', label: 'Notes', value: doctor.notes },
   ].filter(r => r.value);
 
   return (
@@ -68,15 +67,15 @@ export default function DoctorDetailScreen() {
 
           <View style={styles.heroActions}>
             <TouchableOpacity style={[styles.heroBtn, { backgroundColor: colors.primary }]} onPress={() => router.push(`/doctor/edit/${id}` as any)}>
-              <Feather name="edit-2" size={16} color="#fff" />
+              <Text style={styles.heroBtnEmoji}>✏️</Text>
               <Text style={[styles.heroBtnText, { fontFamily: 'Inter_500Medium' }]}>Edit</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.heroBtn, { backgroundColor: colors.accent }]} onPress={() => router.push({ pathname: '/order/new', params: { doctorId: id, doctorName: doctor.name } })}>
-              <Feather name="shopping-cart" size={16} color="#fff" />
+              <Text style={styles.heroBtnEmoji}>🛒</Text>
               <Text style={[styles.heroBtnText, { fontFamily: 'Inter_500Medium' }]}>Order</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.heroBtn, { backgroundColor: colors.destructive }]} onPress={handleDelete}>
-              <Feather name="trash-2" size={16} color="#fff" />
+              <Text style={styles.heroBtnEmoji}>🗑️</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -97,10 +96,10 @@ export default function DoctorDetailScreen() {
 
         {tab === 'info' && (
           <View style={styles.section}>
-            {infoRows.map(({ icon, label, value }) => (
+            {infoRows.map(({ emoji, label, value }) => (
               <View key={label} style={[styles.infoRow, { borderBottomColor: colors.border }]}>
                 <View style={[styles.infoIcon, { backgroundColor: colors.primary + '12' }]}>
-                  <Feather name={icon} size={16} color={colors.primary} />
+                  <Text style={styles.infoEmoji}>{emoji}</Text>
                 </View>
                 <View style={styles.infoContent}>
                   <Text style={[styles.infoLabel, { color: colors.mutedForeground, fontFamily: 'Inter_400Regular' }]}>{label}</Text>
@@ -111,7 +110,7 @@ export default function DoctorDetailScreen() {
             {prescribedNames.length > 0 && (
               <View style={[styles.infoRow, { borderBottomColor: colors.border }]}>
                 <View style={[styles.infoIcon, { backgroundColor: colors.accent + '18' }]}>
-                  <Feather name="package" size={16} color={colors.accent} />
+                  <Text style={styles.infoEmoji}>📦</Text>
                 </View>
                 <View style={styles.infoContent}>
                   <Text style={[styles.infoLabel, { color: colors.mutedForeground, fontFamily: 'Inter_400Regular' }]}>Prescribed Products</Text>
@@ -129,7 +128,7 @@ export default function DoctorDetailScreen() {
             ) : doctorOrders.map(order => (
               <View key={order.id} style={[styles.orderCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
                 <Text style={[styles.orderDate, { color: colors.mutedForeground, fontFamily: 'Inter_400Regular' }]}>
-                  {new Date(order.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  📅 {new Date(order.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </Text>
                 {order.items.map((item, i) => (
                   <Text key={i} style={[styles.orderItem, { color: colors.foreground, fontFamily: 'Inter_400Regular' }]}>
@@ -148,10 +147,10 @@ export default function DoctorDetailScreen() {
             ) : doctorVisits.map(visit => (
               <View key={visit.id} style={[styles.orderCard, { backgroundColor: colors.card, borderColor: visit.completed ? colors.success + '40' : colors.border }]}>
                 <Text style={[styles.orderDate, { color: colors.mutedForeground, fontFamily: 'Inter_400Regular' }]}>
-                  {new Date(visit.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  📅 {new Date(visit.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </Text>
                 <Text style={[styles.visitStatus, { color: visit.completed ? colors.success : colors.accent, fontFamily: 'Inter_500Medium' }]}>
-                  {visit.completed ? 'Completed' : 'Scheduled'}
+                  {visit.completed ? '✅ Completed' : '🕐 Scheduled'}
                 </Text>
               </View>
             ))}
@@ -175,6 +174,7 @@ const styles = StyleSheet.create({
   specialty: { fontSize: 14 },
   heroActions: { flexDirection: 'row', gap: 10, marginTop: 12 },
   heroBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 12 },
+  heroBtnEmoji: { fontSize: 16 },
   heroBtnText: { fontSize: 14, color: '#fff' },
   tabs: { flexDirection: 'row', borderRadius: 12, padding: 4, marginHorizontal: 16 },
   tabBtn: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: 10 },
@@ -182,6 +182,7 @@ const styles = StyleSheet.create({
   section: { paddingHorizontal: 16, gap: 8 },
   infoRow: { flexDirection: 'row', gap: 12, paddingVertical: 12, borderBottomWidth: 1, alignItems: 'flex-start' },
   infoIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  infoEmoji: { fontSize: 18 },
   infoContent: { flex: 1, gap: 2 },
   infoLabel: { fontSize: 12 },
   infoValue: { fontSize: 14 },

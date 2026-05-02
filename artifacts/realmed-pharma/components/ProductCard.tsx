@@ -1,4 +1,3 @@
-import { Feather } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Product } from '@/types';
@@ -12,6 +11,14 @@ const CATEGORY_COLORS: Record<string, string> = {
   'Capsules': '#22c55e',
 };
 
+const CATEGORY_EMOJI: Record<string, string> = {
+  'Eye Drops': '💧',
+  'Eye Ointment': '🧴',
+  'Eye Gel': '🔵',
+  'Tablets': '💊',
+  'Capsules': '💊',
+};
+
 interface ProductCardProps {
   product: Product;
   onPress: () => void;
@@ -20,6 +27,8 @@ interface ProductCardProps {
 export function ProductCard({ product, onPress }: ProductCardProps) {
   const colors = useColors();
   const catColor = CATEGORY_COLORS[product.category] ?? colors.primary;
+  const catEmoji = CATEGORY_EMOJI[product.category] ?? '📦';
+
   return (
     <TouchableOpacity
       style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}
@@ -27,7 +36,7 @@ export function ProductCard({ product, onPress }: ProductCardProps) {
       activeOpacity={0.75}
     >
       <View style={[styles.badge, { backgroundColor: catColor + '18' }]}>
-        <Feather name="package" size={20} color={catColor} />
+        <Text style={styles.emoji}>{catEmoji}</Text>
       </View>
       <View style={styles.info}>
         <Text style={[styles.name, { color: colors.foreground, fontFamily: 'Inter_600SemiBold' }]} numberOfLines={1}>
@@ -38,7 +47,7 @@ export function ProductCard({ product, onPress }: ProductCardProps) {
           {product.composition}
         </Text>
       </View>
-      <Feather name="chevron-right" size={20} color={colors.mutedForeground} />
+      <Text style={[styles.arrow, { color: colors.mutedForeground }]}>›</Text>
     </TouchableOpacity>
   );
 }
@@ -60,24 +69,11 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
     elevation: 1,
   },
-  badge: {
-    width: 46,
-    height: 46,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  info: {
-    flex: 1,
-    gap: 2,
-  },
-  name: {
-    fontSize: 15,
-  },
-  cat: {
-    fontSize: 12,
-  },
-  comp: {
-    fontSize: 12,
-  },
+  badge: { width: 46, height: 46, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  emoji: { fontSize: 22 },
+  info: { flex: 1, gap: 2 },
+  name: { fontSize: 15 },
+  cat: { fontSize: 12 },
+  comp: { fontSize: 12 },
+  arrow: { fontSize: 24, lineHeight: 28 },
 });

@@ -1,10 +1,9 @@
-import { Feather } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
 
 interface EmptyStateProps {
-  icon: keyof typeof Feather.glyphMap;
+  icon: string;
   title: string;
   subtitle?: string;
 }
@@ -14,7 +13,7 @@ export function EmptyState({ icon, title, subtitle }: EmptyStateProps) {
   return (
     <View style={styles.container}>
       <View style={[styles.iconWrap, { backgroundColor: colors.muted }]}>
-        <Feather name={icon} size={32} color={colors.mutedForeground} />
+        <Text style={styles.emoji}>{icon}</Text>
       </View>
       <Text style={[styles.title, { color: colors.foreground, fontFamily: 'Inter_600SemiBold' }]}>{title}</Text>
       {subtitle && <Text style={[styles.subtitle, { color: colors.mutedForeground, fontFamily: 'Inter_400Regular' }]}>{subtitle}</Text>}
@@ -39,13 +38,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 4,
   },
-  title: {
-    fontSize: 18,
-    textAlign: 'center',
-  },
-  subtitle: {
-    fontSize: 14,
-    textAlign: 'center',
-    lineHeight: 20,
-  },
+  emoji: { fontSize: 32 },
+  title: { fontSize: 18, textAlign: 'center' },
+  subtitle: { fontSize: 14, textAlign: 'center', lineHeight: 20 },
 });

@@ -1,4 +1,3 @@
-import { Feather } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
 import {
   Alert,
@@ -85,7 +84,7 @@ export default function RemindersScreen() {
           </View>
         }
         ListEmptyComponent={
-          <EmptyState icon="bell" title={tab === 'pending' ? 'All caught up!' : 'No reminders yet'} subtitle="Tap + to add a reminder" />
+          <EmptyState icon="🔔" title={tab === 'pending' ? 'All caught up!' : 'No reminders yet'} subtitle="Tap + to add a reminder" />
         }
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + (Platform.OS === 'web' ? 84 : 100) }]}
         scrollEnabled={!!displayed.length}
@@ -96,7 +95,7 @@ export default function RemindersScreen() {
         onPress={() => setModalVisible(true)}
         activeOpacity={0.85}
       >
-        <Feather name="plus" size={26} color="#fff" />
+        <Text style={styles.fabText}>＋</Text>
       </TouchableOpacity>
 
       <Modal visible={modalVisible} animationType="slide" transparent onRequestClose={() => setModalVisible(false)}>
@@ -105,7 +104,7 @@ export default function RemindersScreen() {
             <View style={styles.sheetHeader}>
               <Text style={[styles.sheetTitle, { color: colors.foreground, fontFamily: 'Inter_700Bold' }]}>Add Reminder</Text>
               <TouchableOpacity onPress={() => setModalVisible(false)}>
-                <Feather name="x" size={22} color={colors.mutedForeground} />
+                <Text style={[styles.closeBtn, { color: colors.mutedForeground }]}>✕</Text>
               </TouchableOpacity>
             </View>
 
@@ -169,10 +168,12 @@ const styles = StyleSheet.create({
   tabBtn: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: 10 },
   tabText: { fontSize: 14 },
   fab: { position: 'absolute', right: 20, width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', shadowColor: '#0ea5e9', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 8, elevation: 6 },
+  fabText: { fontSize: 28, color: '#fff', lineHeight: 34 },
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
   sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, gap: 10, maxHeight: '90%' },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
   sheetTitle: { fontSize: 20 },
+  closeBtn: { fontSize: 20, padding: 4 },
   fieldLabel: { fontSize: 13 },
   input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: Platform.OS === 'ios' ? 12 : 8, fontSize: 15 },
   doctorList: { maxHeight: 150 },

@@ -1,17 +1,14 @@
-import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { Dimensions, FlatList, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getCatalogUrl } from '@/constants/seedData';
-import { useColors } from '@/hooks/useColors';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const TOTAL_SLIDES = 90;
 
 export default function CatalogScreen() {
-  const colors = useColors();
   const insets = useSafeAreaInsets();
   const { slide } = useLocalSearchParams<{ slide?: string }>();
   const initialSlide = slide ? Math.max(1, Math.min(parseInt(slide, 10), TOTAL_SLIDES)) : 1;
@@ -25,8 +22,6 @@ export default function CatalogScreen() {
     setCurrent(next);
     flatRef.current?.scrollToIndex({ index: next - 1, animated: true });
   }
-
-  const webTop = Platform.OS === 'web' ? 67 : 0;
 
   return (
     <View style={[styles.root, { backgroundColor: '#000' }]}>
@@ -57,15 +52,23 @@ export default function CatalogScreen() {
         )}
       />
 
-      <View style={[styles.controls, { backgroundColor: 'rgba(0,0,0,0.7)', paddingBottom: insets.bottom + (Platform.OS === 'web' ? 34 : 8) }]}>
-        <TouchableOpacity onPress={() => goTo(current - 1)} disabled={current <= 1} style={styles.navBtn}>
-          <Feather name="chevron-left" size={28} color={current <= 1 ? '#555' : '#fff'} />
+      <View style={[styles.controls, { paddingBottom: insets.bottom + (Platform.OS === 'web' ? 34 : 8) }]}>
+        <TouchableOpacity
+          onPress={() => goTo(current - 1)}
+          disabled={current <= 1}
+          style={[styles.navBtn, { opacity: current <= 1 ? 0.3 : 1 }]}
+        >
+          <Text style={styles.navText}>‹</Text>
         </TouchableOpacity>
         <Text style={[styles.pageText, { fontFamily: 'Inter_500Medium' }]}>
           {current} / {TOTAL_SLIDES}
         </Text>
-        <TouchableOpacity onPress={() => goTo(current + 1)} disabled={current >= TOTAL_SLIDES} style={styles.navBtn}>
-          <Feather name="chevron-right" size={28} color={current >= TOTAL_SLIDES ? '#555' : '#fff'} />
+        <TouchableOpacity
+          onPress={() => goTo(current + 1)}
+          disabled={current >= TOTAL_SLIDES}
+          style={[styles.navBtn, { opacity: current >= TOTAL_SLIDES ? 0.3 : 1 }]}
+        >
+          <Text style={styles.navText}>›</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -76,7 +79,15 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   slide: { width: SCREEN_WIDTH, flex: 1, alignItems: 'center', justifyContent: 'center' },
   slideImage: { width: SCREEN_WIDTH, height: '100%' },
-  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingTop: 12 },
+  controls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 24,
+    paddingTop: 12,
+    backgroundColor: 'rgba(0,0,0,0.7)',
+  },
   navBtn: { padding: 8 },
+  navText: { fontSize: 40, color: '#fff', lineHeight: 48 },
   pageText: { color: '#fff', fontSize: 16 },
 });

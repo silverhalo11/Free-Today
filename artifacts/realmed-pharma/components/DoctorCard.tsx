@@ -1,4 +1,3 @@
-import { Feather } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Doctor } from '@/types';
@@ -37,7 +36,7 @@ export function DoctorCard({ doctor, onPress }: DoctorCardProps) {
           </Text>
         ) : null}
       </View>
-      <Feather name="chevron-right" size={20} color={colors.mutedForeground} />
+      <Text style={[styles.arrow, { color: colors.mutedForeground }]}>›</Text>
     </TouchableOpacity>
   );
 }
@@ -57,27 +56,11 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
     elevation: 1,
   },
-  avatar: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: {
-    fontSize: 20,
-  },
-  info: {
-    flex: 1,
-    gap: 2,
-  },
-  name: {
-    fontSize: 15,
-  },
-  degree: {
-    fontSize: 13,
-  },
-  meta: {
-    fontSize: 12,
-  },
+  avatar: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontSize: 20 },
+  info: { flex: 1, gap: 2 },
+  name: { fontSize: 15 },
+  degree: { fontSize: 13 },
+  meta: { fontSize: 12 },
+  arrow: { fontSize: 24, lineHeight: 28 },
 });

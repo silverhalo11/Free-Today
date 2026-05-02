@@ -1,4 +1,3 @@
-import { Feather } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React from 'react';
@@ -20,11 +19,11 @@ export default function DashboardScreen() {
   const pendingReminders = reminders.filter(r => !r.done);
 
   const stats = [
-    { label: 'Doctors', value: doctors.length, icon: 'users' as const, color: '#0ea5e9', route: '/(tabs)/doctors' },
-    { label: 'Products', value: products.length, icon: 'package' as const, color: '#8b5cf6', route: '/(tabs)/products' },
-    { label: 'Orders', value: orders.length, icon: 'shopping-bag' as const, color: '#f59e0b', route: '/orders' },
-    { label: "Today's Visits", value: todayVisits.length, icon: 'map-pin' as const, color: '#22c55e', route: '/(tabs)/visits' },
-    { label: 'Reminders', value: pendingReminders.length, icon: 'bell' as const, color: '#ef4444', route: '/(tabs)/reminders' },
+    { label: 'Doctors', value: doctors.length, emoji: '👥', color: '#0ea5e9', route: '/(tabs)/doctors' },
+    { label: 'Products', value: products.length, emoji: '📦', color: '#8b5cf6', route: '/(tabs)/products' },
+    { label: 'Orders', value: orders.length, emoji: '🛍️', color: '#f59e0b', route: '/orders' },
+    { label: "Today's Visits", value: todayVisits.length, emoji: '📍', color: '#22c55e', route: '/(tabs)/visits' },
+    { label: 'Reminders', value: pendingReminders.length, emoji: '🔔', color: '#ef4444', route: '/(tabs)/reminders' },
   ];
 
   const webTop = Platform.OS === 'web' ? 67 : 0;
@@ -46,7 +45,7 @@ export default function DashboardScreen() {
               label={stat.label}
               value={stat.value}
               color={stat.color}
-              icon={<Feather name={stat.icon} size={22} color={stat.color} />}
+              emoji={stat.emoji}
               onPress={() => router.push(stat.route as any)}
             />
           ))}
@@ -55,10 +54,10 @@ export default function DashboardScreen() {
         <Text style={[styles.sectionTitle, { color: colors.foreground, fontFamily: 'Inter_700Bold', marginTop: 8 }]}>Quick Actions</Text>
         <View style={styles.actions}>
           {[
-            { label: 'Add Doctor', icon: 'user-plus' as const, route: '/doctor/new', color: '#0ea5e9' },
-            { label: 'New Order', icon: 'shopping-cart' as const, route: '/order/new', color: '#f59e0b' },
-            { label: 'Add Visit', icon: 'calendar' as const, route: '/(tabs)/visits', color: '#22c55e' },
-            { label: 'Product Catalog', icon: 'book-open' as const, route: '/catalog', color: '#8b5cf6' },
+            { label: 'Add Doctor', emoji: '👤', route: '/doctor/new', color: '#0ea5e9' },
+            { label: 'New Order', emoji: '🛒', route: '/order/new', color: '#f59e0b' },
+            { label: 'Add Visit', emoji: '📅', route: '/(tabs)/visits', color: '#22c55e' },
+            { label: 'Product Catalog', emoji: '📖', route: '/catalog', color: '#8b5cf6' },
           ].map(action => (
             <TouchableOpacity
               key={action.label}
@@ -67,7 +66,7 @@ export default function DashboardScreen() {
               activeOpacity={0.75}
             >
               <View style={[styles.actionIcon, { backgroundColor: action.color + '18' }]}>
-                <Feather name={action.icon} size={22} color={action.color} />
+                <Text style={styles.actionEmoji}>{action.emoji}</Text>
               </View>
               <Text style={[styles.actionLabel, { color: colors.foreground, fontFamily: 'Inter_500Medium' }]}>{action.label}</Text>
             </TouchableOpacity>
@@ -97,5 +96,6 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   actionBtn: { borderWidth: 1, borderRadius: 14, padding: 16, alignItems: 'center', gap: 8, flex: 1, minWidth: 140 },
   actionIcon: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  actionEmoji: { fontSize: 24 },
   actionLabel: { fontSize: 14, textAlign: 'center' },
 });

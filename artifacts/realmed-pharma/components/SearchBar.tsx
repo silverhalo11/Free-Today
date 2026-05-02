@@ -1,6 +1,5 @@
-import { Feather } from '@expo/vector-icons';
 import React from 'react';
-import { Platform, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
 
 interface SearchBarProps {
@@ -13,7 +12,7 @@ export function SearchBar({ value, onChangeText, placeholder = 'Search...' }: Se
   const colors = useColors();
   return (
     <View style={[styles.container, { backgroundColor: colors.card, borderColor: colors.border }]}>
-      <Feather name="search" size={18} color={colors.mutedForeground} />
+      <Text style={[styles.icon, { color: colors.mutedForeground }]}>🔍</Text>
       <TextInput
         style={[styles.input, { color: colors.foreground, fontFamily: 'Inter_400Regular' }]}
         value={value}
@@ -38,9 +37,6 @@ const styles = StyleSheet.create({
     paddingVertical: Platform.OS === 'ios' ? 12 : 8,
     marginBottom: 12,
   },
-  input: {
-    flex: 1,
-    fontSize: 15,
-    padding: 0,
-  },
+  icon: { fontSize: 16 },
+  input: { flex: 1, fontSize: 15, padding: 0 },
 });

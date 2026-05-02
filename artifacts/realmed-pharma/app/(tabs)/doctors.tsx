@@ -1,7 +1,6 @@
-import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { FlatList, Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { FlatList, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DoctorCard } from '@/components/DoctorCard';
 import { EmptyState } from '@/components/EmptyState';
@@ -40,7 +39,7 @@ export default function DoctorsScreen() {
           </View>
         }
         ListEmptyComponent={
-          <EmptyState icon="users" title="No doctors yet" subtitle="Add your first doctor to get started" />
+          <EmptyState icon="👥" title="No doctors yet" subtitle="Add your first doctor to get started" />
         }
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + (Platform.OS === 'web' ? 84 : 100) }]}
         scrollEnabled={!!filtered.length || !!query}
@@ -50,7 +49,7 @@ export default function DoctorsScreen() {
         onPress={() => router.push('/doctor/new')}
         activeOpacity={0.85}
       >
-        <Feather name="plus" size={26} color="#fff" />
+        <Text style={styles.fabText}>＋</Text>
       </TouchableOpacity>
     </View>
   );
@@ -74,4 +73,5 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 6,
   },
+  fabText: { fontSize: 28, color: '#fff', lineHeight: 34 },
 });

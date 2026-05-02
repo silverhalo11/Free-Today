@@ -1,4 +1,3 @@
-import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { FlatList, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -55,14 +54,14 @@ export default function ProductsScreen() {
               style={[styles.catalogBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
               onPress={() => router.push('/catalog')}
             >
-              <Feather name="book-open" size={18} color={colors.primary} />
+              <Text style={styles.catalogEmoji}>📖</Text>
               <Text style={[styles.catalogText, { color: colors.primary, fontFamily: 'Inter_600SemiBold' }]}>View Full Product Catalog</Text>
-              <Feather name="chevron-right" size={16} color={colors.primary} />
+              <Text style={[styles.catalogArrow, { color: colors.primary }]}>›</Text>
             </TouchableOpacity>
           </View>
         }
         ListEmptyComponent={
-          <EmptyState icon="package" title="No products found" subtitle="Try a different search or category" />
+          <EmptyState icon="📦" title="No products found" subtitle="Try a different search or category" />
         }
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + (Platform.OS === 'web' ? 84 : 100) }]}
         scrollEnabled={!!filtered.length || !!query}
@@ -80,5 +79,7 @@ const styles = StyleSheet.create({
   catChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, borderWidth: 1 },
   catText: { fontSize: 13 },
   catalogBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 14, borderRadius: 12, borderWidth: 1, marginBottom: 8 },
+  catalogEmoji: { fontSize: 18 },
   catalogText: { flex: 1, fontSize: 14 },
+  catalogArrow: { fontSize: 22, lineHeight: 26 },
 });

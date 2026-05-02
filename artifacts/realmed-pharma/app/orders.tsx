@@ -1,7 +1,6 @@
-import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
-import { Alert, FlatList, Linking, Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Alert, FlatList, Linking, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyState } from '@/components/EmptyState';
 import { OrderCard } from '@/components/OrderCard';
@@ -54,7 +53,7 @@ export default function OrdersScreen() {
           />
         )}
         ListEmptyComponent={
-          <EmptyState icon="shopping-bag" title="No orders yet" subtitle="Create an order from a doctor's profile" />
+          <EmptyState icon="🛍️" title="No orders yet" subtitle="Create an order from a doctor's profile" />
         }
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + (Platform.OS === 'web' ? 34 : 24), paddingTop: insets.top + webTop + 16 }]}
         scrollEnabled={!!orders.length}
@@ -64,7 +63,7 @@ export default function OrdersScreen() {
         onPress={() => router.push('/order/new')}
         activeOpacity={0.85}
       >
-        <Feather name="plus" size={26} color="#fff" />
+        <Text style={styles.fabText}>＋</Text>
       </TouchableOpacity>
     </View>
   );
@@ -74,4 +73,5 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   list: { paddingHorizontal: 16 },
   fab: { position: 'absolute', right: 20, width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', shadowColor: '#f59e0b', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 8, elevation: 6 },
+  fabText: { fontSize: 28, color: '#fff', lineHeight: 34 },
 });

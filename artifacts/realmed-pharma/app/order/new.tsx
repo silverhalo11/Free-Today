@@ -1,9 +1,7 @@
-import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import {
   Alert,
-  FlatList,
   Platform,
   ScrollView,
   StyleSheet,
@@ -79,10 +77,10 @@ export default function NewOrderScreen() {
         {selectedDoctorId ? (
           <View style={[styles.selectedDoctor, { backgroundColor: colors.primary + '12', borderColor: colors.primary }]}>
             <Text style={[styles.selectedDoctorText, { color: colors.primary, fontFamily: 'Inter_600SemiBold' }]}>
-              Dr. {doctors.find(d => d.id === selectedDoctorId)?.name}
+              👤 Dr. {doctors.find(d => d.id === selectedDoctorId)?.name}
             </Text>
             <TouchableOpacity onPress={() => { setSelectedDoctorId(''); setDoctorSearch(''); }}>
-              <Feather name="x" size={18} color={colors.primary} />
+              <Text style={[styles.clearBtn, { color: colors.primary }]}>✕</Text>
             </TouchableOpacity>
           </View>
         ) : (
@@ -134,11 +132,11 @@ export default function NewOrderScreen() {
                 <Text style={[styles.itemName, { color: colors.foreground, fontFamily: 'Inter_500Medium' }]} numberOfLines={1}>{item.productName}</Text>
                 <View style={styles.qtyRow}>
                   <TouchableOpacity style={[styles.qtyBtn, { backgroundColor: colors.muted }]} onPress={() => updateQty(item.productId, item.quantity - 1)}>
-                    <Feather name="minus" size={16} color={colors.foreground} />
+                    <Text style={[styles.qtyBtnText, { color: colors.foreground }]}>−</Text>
                   </TouchableOpacity>
                   <Text style={[styles.qty, { color: colors.foreground, fontFamily: 'Inter_600SemiBold' }]}>{item.quantity}</Text>
                   <TouchableOpacity style={[styles.qtyBtn, { backgroundColor: colors.muted }]} onPress={() => updateQty(item.productId, item.quantity + 1)}>
-                    <Feather name="plus" size={16} color={colors.foreground} />
+                    <Text style={[styles.qtyBtnText, { color: colors.foreground }]}>+</Text>
                   </TouchableOpacity>
                   <Text style={[styles.unit, { color: colors.mutedForeground, fontFamily: 'Inter_400Regular' }]}>{item.unit}</Text>
                 </View>
@@ -174,10 +172,12 @@ const styles = StyleSheet.create({
   optionSub: { fontSize: 12 },
   selectedDoctor: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 14, borderRadius: 12, borderWidth: 1 },
   selectedDoctorText: { fontSize: 15 },
+  clearBtn: { fontSize: 18, padding: 4 },
   itemRow: { flexDirection: 'row', alignItems: 'center', padding: 12, borderRadius: 12, borderWidth: 1, gap: 12 },
   itemName: { flex: 1, fontSize: 14 },
   qtyRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   qtyBtn: { width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  qtyBtnText: { fontSize: 18, lineHeight: 22 },
   qty: { fontSize: 16, minWidth: 24, textAlign: 'center' },
   unit: { fontSize: 12 },
   footer: { padding: 16, borderTopWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },

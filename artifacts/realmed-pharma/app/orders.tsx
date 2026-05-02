@@ -11,13 +11,28 @@ import { useColors } from '@/hooks/useColors';
 export default function OrdersScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { orders, deleteOrder } = useData();
+  const { orders, doctors, deleteOrder } = useData();
 
   function shareViaWhatsApp(orderId: string) {
     const order = orders.find(o => o.id === orderId);
     if (!order) return;
-    const text = `*RealMed Pharma Order*\nDoctor: Dr. ${order.doctorName}\nDate: ${order.date}\n\n*Items:*\n${order.items.map(i => `• ${i.productName}: ${i.quantity} ${i.unit}`).join('\n')}`;
-    const url = `whatsapp://send?text=${encodeURIComponent(text)}`;
+    const doctor = doctors.find(d => d.id === order.doctorId);
+
+    const lines: string[] = [];
+    lines.push('*RealMed Pharma — Order Details*');
+    lines.push('');
+    lines.push(`👨‍⚕️ *Doctor:* Dr. ${order.doctorName}`);
+    if (doctor?.medicalStore) lines.push(`🏪 *Medical Store:* ${doctor.medicalStore}`);
+    if (doctor?.address)      lines.push(`📍 *Delivery Address:* ${doctor.address}`);
+    if (doctor?.phone)        lines.push(`📞 *Phone:* ${doctor.phone}`);
+    lines.push(`📅 *Date:* ${new Date(order.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}`);
+    lines.push('');
+    lines.push('*Order Items:*');
+    order.items.forEach(i => lines.push(`  • ${i.productName}: ${i.quantity} ${i.unit}`));
+    lines.push('');
+    lines.push('_Sent via RealMed Pharma App_');
+
+    const url = `whatsapp://send?text=${encodeURIComponent(lines.join('\n'))}`;
     Linking.openURL(url).catch(() => Alert.alert('WhatsApp not available'));
   }
 

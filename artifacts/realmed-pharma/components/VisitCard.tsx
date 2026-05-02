@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics';
+import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Visit, Product } from '@/types';
@@ -68,18 +69,35 @@ export function VisitCard({ visit, products, onToggle, onDelete, onAcceptProduct
           {showProducts.map(product => {
             const accepted = (visit.acceptedProducts ?? []).includes(product.id);
             return (
-              <TouchableOpacity
+              <View
                 key={product.id}
                 style={[styles.productRow, { backgroundColor: accepted ? colors.success + '12' : colors.background, borderColor: accepted ? colors.success : colors.border }]}
-                onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onAcceptProduct(product.id); }}
-                activeOpacity={0.75}
               >
+                {/* Left: name + category */}
                 <View style={styles.productInfo}>
                   <Text style={[styles.productName, { color: colors.foreground, fontFamily: 'Inter_500Medium' }]}>{product.name}</Text>
                   <Text style={[styles.productCat, { color: colors.mutedForeground, fontFamily: 'Inter_400Regular' }]}>{product.category}</Text>
                 </View>
-                <Text style={styles.productCheck}>{accepted ? '✅' : '⬜'}</Text>
-              </TouchableOpacity>
+
+                {/* Catalogue button */}
+                {product.catalogSlide > 0 && (
+                  <TouchableOpacity
+                    style={[styles.catalogBtn, { backgroundColor: colors.primary + '15', borderColor: colors.primary + '40' }]}
+                    onPress={() => router.push({ pathname: '/catalog', params: { slide: product.catalogSlide.toString() } })}
+                    hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                  >
+                    <Text style={[styles.catalogBtnText, { color: colors.primary, fontFamily: 'Inter_600SemiBold' }]}>📖 Catalogue</Text>
+                  </TouchableOpacity>
+                )}
+
+                {/* Accept checkbox */}
+                <TouchableOpacity
+                  onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onAcceptProduct(product.id); }}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
+                  <Text style={styles.productCheck}>{accepted ? '✅' : '⬜'}</Text>
+                </TouchableOpacity>
+              </View>
             );
           })}
           {(visit.acceptedProducts ?? []).length > 0 && (
@@ -126,11 +144,18 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 10,
     borderWidth: 1,
-    gap: 10,
+    gap: 8,
   },
   productInfo: { flex: 1 },
   productName: { fontSize: 13 },
   productCat: { fontSize: 11 },
+  catalogBtn: {
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+  },
+  catalogBtnText: { fontSize: 11 },
   productCheck: { fontSize: 22 },
   acceptedNote: { fontSize: 12, marginTop: 4 },
 });

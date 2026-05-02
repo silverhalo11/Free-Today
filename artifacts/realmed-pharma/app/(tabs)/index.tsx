@@ -5,14 +5,12 @@ import React from 'react';
 import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatCard } from '@/components/StatCard';
-import { useAuth } from '@/context/AuthContext';
 import { useData } from '@/context/DataContext';
 import { useColors } from '@/hooks/useColors';
 
 export default function DashboardScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { user, logout } = useAuth();
   const { doctors, products, orders, visits, reminders } = useData();
 
   const todayVisits = visits.filter(v => {
@@ -29,25 +27,13 @@ export default function DashboardScreen() {
     { label: 'Reminders', value: pendingReminders.length, icon: 'bell' as const, color: '#ef4444', route: '/(tabs)/reminders' },
   ];
 
-  async function handleLogout() {
-    await logout();
-    router.replace('/login');
-  }
-
   const webTop = Platform.OS === 'web' ? 67 : 0;
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <LinearGradient colors={['#0ea5e9', '#0284c7']} style={[styles.topBar, { paddingTop: insets.top + webTop + 16 }]}>
-        <View style={styles.topRow}>
-          <View>
-            <Text style={[styles.greeting, { fontFamily: 'Inter_400Regular' }]}>Good {getGreeting()},</Text>
-            <Text style={[styles.username, { fontFamily: 'Inter_700Bold' }]}>{user?.username ?? 'Rep'}</Text>
-          </View>
-          <TouchableOpacity onPress={handleLogout} style={styles.logoutBtn}>
-            <Feather name="log-out" size={20} color="#fff" />
-          </TouchableOpacity>
-        </View>
+        <Text style={[styles.greeting, { fontFamily: 'Inter_400Regular' }]}>Good {getGreeting()}</Text>
+        <Text style={[styles.appName, { fontFamily: 'Inter_700Bold' }]}>RealMed Pharma</Text>
         <Text style={[styles.tagline, { fontFamily: 'Inter_400Regular' }]}>Serving & Preserving Eye Health</Text>
       </LinearGradient>
 
@@ -102,11 +88,9 @@ function getGreeting() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   topBar: { paddingHorizontal: 20, paddingBottom: 24 },
-  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  greeting: { fontSize: 14, color: 'rgba(255,255,255,0.8)' },
-  username: { fontSize: 24, color: '#fff', marginTop: 2 },
-  tagline: { fontSize: 12, color: 'rgba(255,255,255,0.7)', marginTop: 6 },
-  logoutBtn: { padding: 8 },
+  greeting: { fontSize: 13, color: 'rgba(255,255,255,0.8)' },
+  appName: { fontSize: 26, color: '#fff', marginTop: 2 },
+  tagline: { fontSize: 12, color: 'rgba(255,255,255,0.7)', marginTop: 4 },
   content: { padding: 20, gap: 14 },
   sectionTitle: { fontSize: 18 },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },

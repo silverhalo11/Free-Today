@@ -4,6 +4,7 @@ import { Alert, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View }
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useData } from '@/context/DataContext';
 import { useColors } from '@/hooks/useColors';
+import { Product } from '@/types';
 
 export default function DoctorDetailScreen() {
   const colors = useColors();
@@ -14,8 +15,10 @@ export default function DoctorDetailScreen() {
   const doctor = useMemo(() => doctors.find(d => d.id === id), [doctors, id]);
   const doctorOrders = useMemo(() => orders.filter(o => o.doctorId === id), [orders, id]);
   const doctorVisits = useMemo(() => visits.filter(v => v.doctorId === id), [visits, id]);
-  const prescribedNames = useMemo(() =>
-    (doctor?.prescribedProducts ?? []).map(pid => products.find(p => p.id === pid)?.name ?? pid),
+  const prescribedProducts = useMemo(() =>
+    (doctor?.prescribedProducts ?? [])
+      .map(pid => products.find(p => p.id === pid))
+      .filter(Boolean) as Product[],
     [doctor, products]
   );
 
@@ -107,14 +110,29 @@ export default function DoctorDetailScreen() {
                 </View>
               </View>
             ))}
-            {prescribedNames.length > 0 && (
-              <View style={[styles.infoRow, { borderBottomColor: colors.border }]}>
+            {prescribedProducts.length > 0 && (
+              <View style={[styles.infoRow, { borderBottomColor: colors.border, alignItems: 'flex-start' }]}>
                 <View style={[styles.infoIcon, { backgroundColor: colors.accent + '18' }]}>
                   <Text style={styles.infoEmoji}>📦</Text>
                 </View>
-                <View style={styles.infoContent}>
+                <View style={[styles.infoContent, { gap: 6 }]}>
                   <Text style={[styles.infoLabel, { color: colors.mutedForeground, fontFamily: 'Inter_400Regular' }]}>Prescribed Products</Text>
-                  <Text style={[styles.infoValue, { color: colors.foreground, fontFamily: 'Inter_500Medium' }]}>{prescribedNames.join(', ')}</Text>
+                  {prescribedProducts.map(p => (
+                    <View key={p.id} style={[styles.prescribedRow, { backgroundColor: colors.background, borderColor: colors.border }]}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={[styles.prescribedName, { color: colors.foreground, fontFamily: 'Inter_500Medium' }]}>{p.name}</Text>
+                        <Text style={[styles.prescribedCat, { color: colors.mutedForeground, fontFamily: 'Inter_400Regular' }]}>{p.category}</Text>
+                      </View>
+                      {p.catalogSlide > 0 && (
+                        <TouchableOpacity
+                          style={[styles.catalogBtn, { backgroundColor: colors.primary + '15', borderColor: colors.primary + '40' }]}
+                          onPress={() => router.push({ pathname: '/catalog', params: { slide: p.catalogSlide.toString() } })}
+                        >
+                          <Text style={[styles.catalogBtnText, { color: colors.primary, fontFamily: 'Inter_600SemiBold' }]}>📖 Catalogue</Text>
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  ))}
                 </View>
               </View>
             )}
@@ -191,4 +209,9 @@ const styles = StyleSheet.create({
   orderDate: { fontSize: 12 },
   orderItem: { fontSize: 13 },
   visitStatus: { fontSize: 13 },
+  prescribedRow: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 10, padding: 8 },
+  prescribedName: { fontSize: 13 },
+  prescribedCat: { fontSize: 11 },
+  catalogBtn: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 5 },
+  catalogBtnText: { fontSize: 11 },
 });

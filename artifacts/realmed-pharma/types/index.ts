@@ -61,6 +61,7 @@ export interface Visit {
   completed: boolean;
   showProducts: string[];      // product IDs to demo during this visit
   acceptedProducts: string[];  // product IDs doctor approved/liked
+  notificationId?: string;     // expo notification identifier for cancellation
   createdAt: string;
 }
 

@@ -14,7 +14,11 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { NotificationBanner } from "@/components/NotificationBanner";
 import { DataProvider } from "@/context/DataContext";
+import { setupNotificationHandler } from "@/utils/notifications";
+
+setupNotificationHandler();
 
 SplashScreen.preventAutoHideAsync();
 
@@ -47,6 +51,7 @@ export default function RootLayout() {
           <GestureHandlerRootView style={{ flex: 1 }}>
             <KeyboardProvider>
               <DataProvider userId={LOCAL_USER_ID}>
+                <NotificationBanner />
                 <Stack
                   screenOptions={{
                     headerBackTitle: "Back",

@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { Doctor, Order, OrderItem, Product, Reminder, Visit } from '@/types';
 import { SEED_PRODUCTS } from '@/constants/seedData';
+import { scheduleVisitNotification, cancelVisitNotification } from '@/utils/notifications';
 
 function genId() {
   return Date.now().toString() + Math.random().toString(36).substr(2, 9);
@@ -161,10 +162,18 @@ export function DataProvider({ userId, children }: { userId: string; children: R
 
   // Visits
   const addVisit = useCallback(async (data: { doctorId: string; doctorName: string; doctorClinic: string; date: string; time: string; showProducts: string[] }) => {
+    const notificationId = await scheduleVisitNotification(
+      genId(),
+      data.doctorName,
+      data.doctorClinic,
+      data.date,
+      data.time,
+    );
     const visit: Visit = {
       id: genId(), userId, ...data,
       completed: false,
       acceptedProducts: [],
+      notificationId: notificationId ?? undefined,
       createdAt: new Date().toISOString(),
     };
     const next = [visit, ...visits];
@@ -178,6 +187,8 @@ export function DataProvider({ userId, children }: { userId: string; children: R
   }, [visits, keys.visits, saveAndSet]);
 
   const deleteVisit = useCallback(async (id: string) => {
+    const visit = visits.find(v => v.id === id);
+    if (visit?.notificationId) await cancelVisitNotification(visit.notificationId);
     const next = visits.filter(v => v.id !== id);
     await saveAndSet(keys.visits, next, setVisits);
   }, [visits, keys.visits, saveAndSet]);

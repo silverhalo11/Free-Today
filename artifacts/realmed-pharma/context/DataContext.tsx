@@ -36,7 +36,7 @@ interface DataContextType {
   addOrder: (data: { doctorId: string; doctorName: string; items: OrderItem[] }) => Promise<Order>;
   deleteOrder: (id: string) => Promise<void>;
   // Visits
-  addVisit: (data: { doctorId: string; doctorName: string; doctorClinic: string; date: string; showProducts: string[] }) => Promise<Visit>;
+  addVisit: (data: { doctorId: string; doctorName: string; doctorClinic: string; date: string; time: string; showProducts: string[] }) => Promise<Visit>;
   toggleVisit: (id: string) => Promise<void>;
   deleteVisit: (id: string) => Promise<void>;
   toggleAcceptedProduct: (visitId: string, productId: string) => Promise<void>;
@@ -69,11 +69,12 @@ export function DataProvider({ userId, children }: { userId: string; children: R
       setDoctors(docRaw ? JSON.parse(docRaw) : []);
       setOrders(ordRaw ? JSON.parse(ordRaw) : []);
 
-      // Migrate old visits without showProducts/acceptedProducts
+      // Migrate old visits without showProducts/acceptedProducts/time
       const rawVisits: Visit[] = visRaw ? JSON.parse(visRaw) : [];
       setVisits(rawVisits.map(v => ({
         showProducts: [],
         acceptedProducts: [],
+        time: '',
         ...v,
       })));
 
@@ -159,7 +160,7 @@ export function DataProvider({ userId, children }: { userId: string; children: R
   }, [orders, keys.orders, saveAndSet]);
 
   // Visits
-  const addVisit = useCallback(async (data: { doctorId: string; doctorName: string; doctorClinic: string; date: string; showProducts: string[] }) => {
+  const addVisit = useCallback(async (data: { doctorId: string; doctorName: string; doctorClinic: string; date: string; time: string; showProducts: string[] }) => {
     const visit: Visit = {
       id: genId(), userId, ...data,
       completed: false,

@@ -13,6 +13,14 @@ interface VisitCardProps {
   onAcceptProduct: (productId: string) => void;
 }
 
+function formatTime(time: string) {
+  if (!time) return null;
+  const [h, m] = time.split(':').map(Number);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const hour = h % 12 || 12;
+  return `${hour}:${String(m).padStart(2, '0')} ${ampm}`;
+}
+
 export function VisitCard({ visit, products, onToggle, onDelete, onAcceptProduct }: VisitCardProps) {
   const colors = useColors();
   const [expanded, setExpanded] = useState(false);
@@ -26,6 +34,7 @@ export function VisitCard({ visit, products, onToggle, onDelete, onAcceptProduct
     .filter(Boolean) as Product[];
 
   const hasProducts = showProducts.length > 0;
+  const timeLabel = formatTime(visit.time ?? '');
 
   return (
     <View style={[styles.card, { backgroundColor: colors.card, borderColor: visit.completed ? colors.success + '40' : colors.border }]}>
@@ -45,9 +54,16 @@ export function VisitCard({ visit, products, onToggle, onDelete, onAcceptProduct
           {visit.doctorClinic ? (
             <Text style={[styles.clinic, { color: colors.mutedForeground, fontFamily: 'Inter_400Regular' }]} numberOfLines={1}>{visit.doctorClinic}</Text>
           ) : null}
-          <Text style={[styles.date, { color: isToday ? colors.accent : colors.mutedForeground, fontFamily: 'Inter_400Regular' }]}>
-            📅 {isToday ? 'Today' : date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-          </Text>
+          <View style={styles.metaRow}>
+            <Text style={[styles.date, { color: isToday ? colors.accent : colors.mutedForeground, fontFamily: 'Inter_400Regular' }]}>
+              📅 {isToday ? 'Today' : date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+            </Text>
+            {timeLabel && (
+              <Text style={[styles.time, { color: colors.primary, fontFamily: 'Inter_500Medium' }]}>
+                ⏰ {timeLabel}
+              </Text>
+            )}
+          </View>
           {hasProducts && (
             <Text style={[styles.productCount, { color: colors.primary, fontFamily: 'Inter_500Medium' }]}>
               💊 {showProducts.length} product{showProducts.length !== 1 ? 's' : ''} to show  {expanded ? '▲' : '▼'}
@@ -69,17 +85,11 @@ export function VisitCard({ visit, products, onToggle, onDelete, onAcceptProduct
           {showProducts.map(product => {
             const accepted = (visit.acceptedProducts ?? []).includes(product.id);
             return (
-              <View
-                key={product.id}
-                style={[styles.productRow, { backgroundColor: accepted ? colors.success + '12' : colors.background, borderColor: accepted ? colors.success : colors.border }]}
-              >
-                {/* Left: name + category */}
+              <View key={product.id} style={[styles.productRow, { backgroundColor: accepted ? colors.success + '12' : colors.background, borderColor: accepted ? colors.success : colors.border }]}>
                 <View style={styles.productInfo}>
                   <Text style={[styles.productName, { color: colors.foreground, fontFamily: 'Inter_500Medium' }]}>{product.name}</Text>
                   <Text style={[styles.productCat, { color: colors.mutedForeground, fontFamily: 'Inter_400Regular' }]}>{product.category}</Text>
                 </View>
-
-                {/* Catalogue button */}
                 {product.catalogSlide > 0 && (
                   <TouchableOpacity
                     style={[styles.catalogBtn, { backgroundColor: colors.primary + '15', borderColor: colors.primary + '40' }]}
@@ -89,8 +99,6 @@ export function VisitCard({ visit, products, onToggle, onDelete, onAcceptProduct
                     <Text style={[styles.catalogBtnText, { color: colors.primary, fontFamily: 'Inter_600SemiBold' }]}>📖 Catalogue</Text>
                   </TouchableOpacity>
                 )}
-
-                {/* Accept checkbox */}
                 <TouchableOpacity
                   onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onAcceptProduct(product.id); }}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -112,49 +120,25 @@ export function VisitCard({ visit, products, onToggle, onDelete, onAcceptProduct
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: 14,
-    borderWidth: 1,
-    marginBottom: 8,
-    overflow: 'hidden',
-  },
-  mainRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-    padding: 14,
-  },
+  card: { borderRadius: 14, borderWidth: 1, marginBottom: 8, overflow: 'hidden' },
+  mainRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 14 },
   check: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
   checkMark: { fontSize: 14, color: '#fff', fontWeight: 'bold' },
   info: { flex: 1, gap: 2 },
   name: { fontSize: 15 },
   clinic: { fontSize: 12 },
-  date: { fontSize: 12, marginTop: 2 },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2, flexWrap: 'wrap' },
+  date: { fontSize: 12 },
+  time: { fontSize: 12 },
   productCount: { fontSize: 12, marginTop: 4 },
   deleteIcon: { fontSize: 20, marginTop: 2 },
-  productsSection: {
-    borderTopWidth: 1,
-    padding: 12,
-    gap: 8,
-  },
+  productsSection: { borderTopWidth: 1, padding: 12, gap: 8 },
   productsSectionTitle: { fontSize: 12, marginBottom: 4 },
-  productRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-    gap: 8,
-  },
+  productRow: { flexDirection: 'row', alignItems: 'center', padding: 10, borderRadius: 10, borderWidth: 1, gap: 8 },
   productInfo: { flex: 1 },
   productName: { fontSize: 13 },
   productCat: { fontSize: 11 },
-  catalogBtn: {
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-  },
+  catalogBtn: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 5 },
   catalogBtnText: { fontSize: 11 },
   productCheck: { fontSize: 22 },
   acceptedNote: { fontSize: 12, marginTop: 4 },

@@ -57,6 +57,7 @@ export interface Visit {
   doctorName: string;
   doctorClinic: string;
   date: string;
+  time: string;                // "HH:MM" 24-hour format
   completed: boolean;
   showProducts: string[];      // product IDs to demo during this visit
   acceptedProducts: string[];  // product IDs doctor approved/liked

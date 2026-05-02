@@ -1,3 +1,4 @@
+import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import React, { useMemo, useState } from 'react';
 import {
   Alert,
@@ -17,6 +18,18 @@ import { VisitCard } from '@/components/VisitCard';
 import { useData } from '@/context/DataContext';
 import { useColors } from '@/hooks/useColors';
 
+function formatTime(date: Date) {
+  const h = date.getHours();
+  const m = date.getMinutes();
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const hour = h % 12 || 12;
+  return `${hour}:${String(m).padStart(2, '0')} ${ampm}`;
+}
+
+function toHHMM(date: Date) {
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+}
+
 export default function VisitsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -28,6 +41,9 @@ export default function VisitsScreen() {
   // Form state
   const [selectedDoctor, setSelectedDoctor] = useState('');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [timeDate, setTimeDate] = useState(new Date());
+  const [timeSet, setTimeSet] = useState(false);
+  const [showTimePicker, setShowTimePicker] = useState(false);
   const [doctorSearch, setDoctorSearch] = useState('');
   const [productSearch, setProductSearch] = useState('');
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
@@ -61,6 +77,19 @@ export default function VisitsScreen() {
     setDoctorSearch('');
     setProductSearch('');
     setSelectedProducts([]);
+    setTimeDate(new Date());
+    setTimeSet(false);
+    setShowTimePicker(false);
+    setDate(new Date().toISOString().split('T')[0]);
+  }
+
+  function onTimeChange(event: DateTimePickerEvent, selected?: Date) {
+    // On Android the picker closes itself after selection
+    if (Platform.OS === 'android') setShowTimePicker(false);
+    if (event.type === 'set' && selected) {
+      setTimeDate(selected);
+      setTimeSet(true);
+    }
   }
 
   async function handleAdd() {
@@ -71,6 +100,7 @@ export default function VisitsScreen() {
       doctorName: doctor.name,
       doctorClinic: doctor.clinic,
       date,
+      time: timeSet ? toHHMM(timeDate) : '',
       showProducts: selectedProducts,
     });
     resetModal();
@@ -149,8 +179,63 @@ export default function VisitsScreen() {
                 placeholderTextColor={colors.mutedForeground}
               />
 
+              {/* Time */}
+              <Text style={[styles.fieldLabel, { color: colors.mutedForeground, fontFamily: 'Inter_500Medium', marginTop: 10 }]}>Visit Time</Text>
+              <TouchableOpacity
+                style={[styles.timePicker, { backgroundColor: colors.background, borderColor: timeSet ? colors.primary : colors.border }]}
+                onPress={() => setShowTimePicker(true)}
+                activeOpacity={0.75}
+              >
+                <Text style={styles.timeEmoji}>⏰</Text>
+                <Text style={[styles.timePickerText, { color: timeSet ? colors.primary : colors.mutedForeground, fontFamily: timeSet ? 'Inter_600SemiBold' : 'Inter_400Regular' }]}>
+                  {timeSet ? formatTime(timeDate) : 'Tap to set visit time'}
+                </Text>
+                {timeSet && (
+                  <TouchableOpacity onPress={() => { setTimeSet(false); setTimeDate(new Date()); }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                    <Text style={{ color: colors.mutedForeground, fontSize: 16 }}>✕</Text>
+                  </TouchableOpacity>
+                )}
+              </TouchableOpacity>
+
+              {/* Native time picker — inline on iOS, dialog on Android */}
+              {showTimePicker && Platform.OS !== 'web' && (
+                <View style={[styles.iosPickerWrap, { backgroundColor: colors.background, borderColor: colors.border }]}>
+                  <DateTimePicker
+                    value={timeDate}
+                    mode="time"
+                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                    onChange={onTimeChange}
+                    style={Platform.OS === 'ios' ? styles.iosPicker : undefined}
+                  />
+                  {Platform.OS === 'ios' && (
+                    <TouchableOpacity
+                      style={[styles.iosDoneBtn, { backgroundColor: colors.primary }]}
+                      onPress={() => { setShowTimePicker(false); setTimeSet(true); }}
+                    >
+                      <Text style={[styles.iosDoneBtnText, { fontFamily: 'Inter_600SemiBold' }]}>Done</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              )}
+
+              {/* Web fallback */}
+              {showTimePicker && Platform.OS === 'web' && (
+                <TextInput
+                  style={[styles.input, { backgroundColor: colors.background, borderColor: colors.border, color: colors.foreground, fontFamily: 'Inter_400Regular', marginTop: 4 }]}
+                  placeholder="HH:MM (e.g. 14:30)"
+                  placeholderTextColor={colors.mutedForeground}
+                  onChangeText={val => {
+                    const [h, m] = val.split(':').map(Number);
+                    if (!isNaN(h) && !isNaN(m)) {
+                      const d = new Date(); d.setHours(h, m);
+                      setTimeDate(d); setTimeSet(true);
+                    }
+                  }}
+                />
+              )}
+
               {/* Doctor picker */}
-              <Text style={[styles.fieldLabel, { color: colors.mutedForeground, fontFamily: 'Inter_500Medium', marginTop: 10 }]}>Doctor</Text>
+              <Text style={[styles.fieldLabel, { color: colors.mutedForeground, fontFamily: 'Inter_500Medium', marginTop: 14 }]}>Doctor</Text>
               {selectedDoctor ? (
                 <View style={[styles.selectedRow, { backgroundColor: colors.primary + '12', borderColor: colors.primary }]}>
                   <Text style={[styles.selectedText, { color: colors.primary, fontFamily: 'Inter_600SemiBold' }]}>
@@ -224,11 +309,7 @@ export default function VisitsScreen() {
                       const p = products.find(x => x.id === id);
                       if (!p) return null;
                       return (
-                        <TouchableOpacity
-                          key={id}
-                          style={[styles.chip, { backgroundColor: colors.primary }]}
-                          onPress={() => toggleProduct(id)}
-                        >
+                        <TouchableOpacity key={id} style={[styles.chip, { backgroundColor: colors.primary }]} onPress={() => toggleProduct(id)}>
                           <Text style={[styles.chipText, { fontFamily: 'Inter_500Medium' }]}>{p.name}  ✕</Text>
                         </TouchableOpacity>
                       );
@@ -265,6 +346,13 @@ const styles = StyleSheet.create({
   fieldLabel: { fontSize: 13, marginBottom: 4 },
   fieldSub: { fontSize: 12, marginBottom: 2 },
   input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: Platform.OS === 'ios' ? 12 : 8, fontSize: 15, marginBottom: 6 },
+  timePicker: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 13, marginBottom: 6 },
+  timeEmoji: { fontSize: 18 },
+  timePickerText: { flex: 1, fontSize: 15 },
+  iosPickerWrap: { borderWidth: 1, borderRadius: 14, marginBottom: 8, overflow: 'hidden' },
+  iosPicker: { height: 160 },
+  iosDoneBtn: { marginHorizontal: 16, marginBottom: 12, borderRadius: 10, paddingVertical: 10, alignItems: 'center' },
+  iosDoneBtnText: { color: '#fff', fontSize: 15 },
   option: { padding: 12, borderRadius: 10, borderWidth: 1, marginBottom: 6 },
   productOption: { flexDirection: 'row', alignItems: 'center', padding: 10, borderRadius: 10, borderWidth: 1, marginBottom: 6 },
   optionText: { fontSize: 14 },

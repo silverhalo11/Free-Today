@@ -55,6 +55,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "61de4b22-0417-4954-8092-1b09ac9e1153"
+      }
+    },
+    "owner": "skyeverse"
   }
 }
